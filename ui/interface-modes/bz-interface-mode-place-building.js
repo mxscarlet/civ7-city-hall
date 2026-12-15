@@ -66,7 +66,6 @@ PBIM.decorate = function(overlay) {
             );
         }
         for (const location of BuildingPlacementManager.IncompleteDistricts) {
-            console.warn(`TRIX INCOMPLETE ${JSON.stringify(location)}`);
             this.uniqueQuarterModelGroup.addVFXAtPlot(
                 "VFX_3dUI_Hex_Highlight_01",
                 location,

@@ -1,4 +1,4 @@
-# City Hall 2.7.7
+# City Hall 2.7.8
 better city & town tools for Civilization VII
 
 ## improved production list and city details

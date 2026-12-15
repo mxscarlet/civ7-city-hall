@@ -502,10 +502,6 @@ const GetProductionItems = (city, recommendations, playerGoldBalance, isPurchase
             items.buildings.unshift(repairAllItem);
         }
     }
-    // sort items
-    for (const list of Object.values(items)) {
-        bzSortProductionItems(list);
-    }
     return items;
 };
 const createRepairAllProductionChooserItemData = (cost, turns) => {
@@ -720,5 +716,5 @@ function bzSortProductionItems(list) {
     });
 }
 
-export { GetProductionItems, Construct };
+export { GetProductionItems, Construct, bzSortProductionItems };
 //# sourceMappingURL=production-chooser-helpers.chunk.js.map
