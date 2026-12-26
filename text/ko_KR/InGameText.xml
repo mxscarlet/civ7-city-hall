@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Database>
     <LocalizedText>
+        <Replace Tag="LOC_BZ_PARENTHESIS" Language="ko_KR">
+            <Text>{1_text}({2_parenthesis})</Text>
+        </Replace>
         <Replace Tag="LOC_BZ_GROUPED_DIGITS" Language="ko_KR">
             <Text>{1_amount: number #,###;-#,###}</Text>
         </Replace>
@@ -24,3 +27,4 @@
         </Replace>
     </LocalizedText>
 </Database>
+<!-- vim: set sw=4 et : -->

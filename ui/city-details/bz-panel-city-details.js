@@ -685,8 +685,9 @@ class bzPanelCityDetails {
         container.innerHTML = BZ_DIVIDER;
         container.style.lineHeight = metrics.table.ratio;
         // show settlement count in the title
-        this.renderTitleHeading(container, "LOC_BZ_SETTLEMENT_CONNECTIONS");
-        if (!total) return;
+        this.renderTitleHeading(container, Locale.compose(
+            "LOC_BZ_PARENTHESIS", "LOC_BZ_SETTLEMENT_CONNECTIONS", total
+        ));
         const size = metrics.table.spacing.css;
         const table = document.createElement("div");
         table.classList.value = "flex justify-start text-base -mx-1";
