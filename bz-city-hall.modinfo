@@ -5,7 +5,7 @@
         <Name>LOC_MOD_BZ_CITY_HALL_NAME</Name>
         <Version>2.7.8</Version>
         <Description>LOC_MOD_BZ_CITY_HALL_DESCRIPTION</Description>
-        <Authors>beezany</Authors>
+        <Authors>mxscarlet</Authors>
         <Package>Mod</Package>
         <AffectsSavedGames>0</AffectsSavedGames>
         <bzIcon>blp:ntf_choose_government_blk</bzIcon>
