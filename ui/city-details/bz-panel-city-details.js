@@ -422,18 +422,14 @@ class bzPanelCityDetails {
     }
     patchTabSlots() {
         const tabItems = this.component.tabBar.getAttribute("tab-items");
-        const tabs = JSON.parse(tabItems);
-        // replace city-detail-tabs-buildings
-        tabs.forEach((tab, index) => {
-            if (tab.id == cityDetailTabID.buildings) {
-                tabs[index] = BZ_TAB_BUILDINGS;
-            }
-        });
         // add Overview tab
-        tabs.unshift(BZ_TAB_OVERVIEW);
-        this.component.tabBar.setAttribute("tab-items", JSON.stringify(tabs));
-        // store updated tabs
-        this.tabs = tabs;
+        this.tabs = [BZ_TAB_OVERVIEW, ...JSON.parse(tabItems)];
+        // replace city-detail-tabs-buildings
+        const index = this.tabs.find(tab => tab.id == cityDetailTabID.buildings);
+        if (index != -1) this.tabs[index] = BZ_TAB_BUILDINGS;
+        // update tab-bar, switching tabs first to trigger UI updates
+        this.component.tabBar.setAttribute("selected-tab-index", "1");
+        this.component.tabBar.setAttribute("tab-items", JSON.stringify(this.tabs));
     }
     selectTab(index, focus=false) {
         this.component.tabBar.setAttribute("selected-tab-index", index.toString());
