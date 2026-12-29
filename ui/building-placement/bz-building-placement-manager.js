@@ -1,6 +1,5 @@
 import { BuildingPlacementManager, BuildingPlacementConstructibleChangedEvent } from '/base-standard/ui/building-placement/building-placement-manager.js';
 import { ComponentID } from '/core/ui/utilities/utilities-component-id.js';
-import { ConstructibleHasTagType } from '/base-standard/ui/utilities/utilities-tags.js';
 
 const proto = Object.getPrototypeOf(BuildingPlacementManager);
 
@@ -64,15 +63,11 @@ proto.selectPlacementData = function(cityID, operationResult, constructible) {
             .map(c => GameInfo.Constructibles.lookup(c.type))
             .filter(c => c.ConstructibleClass == "BUILDING")
             .filter(c => !c.ExistingDistrictOnly);
-        // ageless buildings are blockers
-        if (slots.find(c => ConstructibleHasTagType(c.ConstructibleType, "AGELESS"))) {
-            return true;
-        }
-        // current-age buildings are blockers
-        const current = Game.age;
-        if (slots.find(c => Database.makeHash(c.Age ?? "") == current)) return true;
-        // otherwise, this district can still make a unique quarter
-        return false;
+        // existing buildings are blockers unless overbuildable
+        const district = Districts.getAtLocation(loc);
+        if (!district) return false;  // unimproved tile
+        const overbuildable = new Set(district.getOverbuildableConstructibleTypes());
+        return slots.some(c => !overbuildable.has(c.$hash));  // find blockers
     };
     // check whether placement is UQ-compatible
     const isUQCompatible = (p) => {

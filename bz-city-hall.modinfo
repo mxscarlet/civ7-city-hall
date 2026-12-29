@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="bz-city-hall" version="20707"
+<Mod id="bz-city-hall" version="20800"
     xmlns="ModInfo">
     <Properties>
         <Name>LOC_MOD_BZ_CITY_HALL_NAME</Name>
-        <Version>2.7.7</Version>
+        <Version>2.8.0</Version>
         <Description>LOC_MOD_BZ_CITY_HALL_DESCRIPTION</Description>
-        <Authors>beezany</Authors>
+        <Authors>mxscarlet</Authors>
         <Package>Mod</Package>
         <AffectsSavedGames>0</AffectsSavedGames>
         <bzIcon>blp:ntf_choose_government_blk</bzIcon>
@@ -78,6 +78,9 @@
                     <Item>ui/place-population/bz-place-population.js</Item>
                     <Item>ui/plot-workers/bz-plot-workers-manager.js</Item>
                 </UIScripts>
+                <UpdateIcons>
+                    <Item>icons/bz-project-icons.xml</Item>
+                </UpdateIcons>
                 <UpdateText>
                     <Item>text/en_us/InGameText.xml</Item>
                     <Item locale="de_DE">text/de_DE/InGameText.xml</Item>
@@ -120,3 +123,4 @@
         <File>text/zh_Hans_CN/ModInfoText.xml</File>
     </LocalizedText>
 </Mod>
+<!-- vim: set sw=4 et :-->

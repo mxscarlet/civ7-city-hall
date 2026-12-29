@@ -340,7 +340,7 @@ class bzCityDetailsModel {
                 case "PROJECT_TOWN_FACTORY":
                     project.details = [
                         { icon: "YIELD_TRADES", bonus: 5 },
-                        { icon: "RADIAL_RESOURCES", bonus: 1, small: true },
+                        { icon: "RADIAL_RESOURCES", bonus: 1, size: "80%" },
                     ];
                     break;
             }

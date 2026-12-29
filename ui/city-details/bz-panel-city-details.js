@@ -111,6 +111,19 @@ const BZ_COLOR = {
     progress: "#e0b96c",    //  40°  65 65 deep bronze
     growing: "#60c000",
 };
+const BZ_FOCUS_COLOR = {
+  PROJECT_GROWTH: "#5db60c",  /* sampled from PROJECT_GROWTH */
+  PROJECT_TOWN_FACTORY: "#ffd535",  /* var(--bz-color-economic-fg) */
+  PROJECT_TOWN_GRANARY: "#80b34d",  /* var(--bz-color-food-fg) */
+  PROJECT_TOWN_FISHING: "#80b34d",  /* var(--bz-color-food-fg) */
+  PROJECT_TOWN_FORT: "#c53731",  /* var(--bz-color-militaristic) L55 */
+  PROJECT_TOWN_INN: "#afb7cf",  /*var(--bz-color-diplomacy-fg) */
+  PROJECT_TOWN_PRODUCTION: "#d64b30",  /* var(--bz-color-production) L60 */
+  PROJECT_TOWN_TEMPLE: "#e5e5e5",  /* var(--bz-color-accent-1) */
+  PROJECT_TOWN_RESORT: "#f5993d",  /* var(--bz-color-happiness-fg) */
+  PROJECT_TOWN_TRADE: "#f6ce55",  /* var(--bz-color-gold-fg) */
+  PROJECT_TOWN_URBAN_CENTER: "#90aafa",  /* 270° L75 (science/culture average) */
+};
 // box metrics (for initialization, component can update)
 // TODO: remove unneeded items
 const BASE_FONT_SIZE = 18;
@@ -409,18 +422,14 @@ class bzPanelCityDetails {
     }
     patchTabSlots() {
         const tabItems = this.component.tabBar.getAttribute("tab-items");
-        const tabs = JSON.parse(tabItems);
-        // replace city-detail-tabs-buildings
-        tabs.forEach((tab, index) => {
-            if (tab.id == cityDetailTabID.buildings) {
-                tabs[index] = BZ_TAB_BUILDINGS;
-            }
-        });
         // add Overview tab
-        tabs.unshift(BZ_TAB_OVERVIEW);
-        this.component.tabBar.setAttribute("tab-items", JSON.stringify(tabs));
-        // store updated tabs
-        this.tabs = tabs;
+        this.tabs = [BZ_TAB_OVERVIEW, ...JSON.parse(tabItems)];
+        // replace city-detail-tabs-buildings
+        const index = this.tabs.find(tab => tab.id == cityDetailTabID.buildings);
+        if (index != -1) this.tabs[index] = BZ_TAB_BUILDINGS;
+        // update tab-bar, switching tabs first to trigger UI updates
+        this.component.tabBar.setAttribute("selected-tab-index", "1");
+        this.component.tabBar.setAttribute("tab-items", JSON.stringify(this.tabs));
     }
     selectTab(index, focus=false) {
         this.component.tabBar.setAttribute("selected-tab-index", index.toString());
@@ -581,7 +590,7 @@ class bzPanelCityDetails {
             this.improvementsContainer,
             "LOC_BUILDING_PLACEMENT_WAREHOUSE_YIELDS_HEADER",
             bzCityDetails.warehouseTable,
-            true,  // small icons
+            "80%",  // small icons
         );
         this.renderTable(
             this.townFocusContainer,
@@ -620,7 +629,6 @@ class bzPanelCityDetails {
             },
         ];
         const size = metrics.table.spacing.css;
-        const small = metrics.sizes(5/6 * metrics.table.spacing.rem).css;
         if (food.isGrowing) {
             const row = document.createElement("div");
             row.classList.value =
@@ -630,7 +638,7 @@ class bzPanelCityDetails {
             row.style.marginTop = metrics.body.leading.half.px;
             row.setAttribute("tabindex", "-1");
             row.setAttribute("role", "paragraph");
-            row.appendChild(docIcon("YIELD_FOOD", size, small, "-mx-1"));
+            row.appendChild(docIcon("YIELD_FOOD", size, "80%", "-mx-1"));
             const current = Locale.compose("LOC_BZ_GROUPED_DIGITS", food.current);
             const threshold = Locale.compose("LOC_BZ_GROUPED_DIGITS", food.threshold);
             const progress = `${current} / ${threshold}`;
@@ -651,7 +659,7 @@ class bzPanelCityDetails {
             row.style.borderRadius = `${size} / 100%`;
             row.setAttribute("tabindex", "-1");
             row.setAttribute("role", "paragraph");
-            row.appendChild(docIcon(item.icon, size, small, "-mx-1"));
+            row.appendChild(docIcon(item.icon, size, "80%", "-mx-1"));
             row.appendChild(docText(item.label, "text-left flex-auto mx-2"));
             const value = docText(item.value, "mx-1 text-right");
             // keep width stable when flipping through cities
@@ -673,10 +681,10 @@ class bzPanelCityDetails {
         container.innerHTML = BZ_DIVIDER;
         container.style.lineHeight = metrics.table.ratio;
         // show settlement count in the title
-        this.renderTitleHeading(container, "LOC_BZ_SETTLEMENT_CONNECTIONS");
-        if (!total) return;
+        this.renderTitleHeading(container, Locale.compose(
+            "LOC_BZ_PARENTHESIS", "LOC_BZ_SETTLEMENT_CONNECTIONS", total
+        ));
         const size = metrics.table.spacing.css;
-        const small = metrics.sizes(2/3 * metrics.table.spacing.rem).css;
         const table = document.createElement("div");
         table.classList.value = "flex justify-start text-base -mx-1";
         const rows = [];
@@ -691,9 +699,12 @@ class bzPanelCityDetails {
             row.addEventListener("action-activate", this.onCityLinkListener);
             if (conn.isTown) {
                 const focus = getTownFocus(conn);
-                row.appendChild(docIcon(focus.icon, size, size, focus.style));
+                const iconCSS = UI.getIconCSS(focus.icon, "FLAT");
+                const icon = docIcon(iconCSS, size, "80%", focus.style);
+                icon.style.filter = `fxs-color-tint(${BZ_FOCUS_COLOR[focus.icon]})`;
+                row.appendChild(icon);
             } else {
-                row.appendChild(docIcon(BZ_ICON_CITY, size, small));
+                row.appendChild(docIcon(BZ_ICON_CITY, size, "80%"));
             }
             const name = document.createElement("div");
             name.classList.value = "mx-1 text-left font-fit-shrink truncate";
@@ -716,14 +727,13 @@ class bzPanelCityDetails {
         table.style.marginBottom = metrics.table.margin.px;
         container.appendChild(table);
     }
-    renderTable(container, title, data, smallIcons) {
+    renderTable(container, title, data, iconSize) {
         container.classList.toggle("hidden", !data?.length);
         if (!data?.length) return;
         container.innerHTML = BZ_DIVIDER;
         container.style.lineHeight = metrics.table.ratio;
         this.renderTitleHeading(container, title);
         const size = metrics.table.spacing.css;
-        const small = metrics.sizes(5/6 * metrics.table.spacing.rem).css;
         const table = document.createElement("div");
         table.classList.value = "flex-col justify-start text-base -mx-1";
         table.style.marginBottom = data.length % 2 ?
@@ -745,14 +755,12 @@ class bzPanelCityDetails {
             row.setAttribute("tabindex", "-1");
             row.setAttribute("role", "paragraph");
             // title (icon and name)
-            const iconSize = smallIcons ? small : size;
             row.appendChild(docIcon(item.icon, size, iconSize, "-mx-1"));
             row.appendChild(docText(item.name, "text-left flex-auto mx-2"));
             // bonus details (icon and value)
             for (const detail of item.details ?? []) {
-                const isize = detail.small ? small : size;
                 if (detail.icon) {
-                    row.appendChild(docIcon(detail.icon, size, isize, "ml-1"));
+                    row.appendChild(docIcon(detail.icon, size, detail.size, "ml-1"));
                 }
                 if (detail.bonus != null) {
                     const bonus = `+${detail.bonus.toFixed()}`;
