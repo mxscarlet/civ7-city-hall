@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Database>
+    <LocalizedText>
         <Replace Tag="LOC_BZ_GROUPED_DIGITS" Language="pl_PL">
             <Text>{1_amount: number #,###;-#,###}</Text>
         </Replace>
